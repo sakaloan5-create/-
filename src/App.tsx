@@ -550,19 +550,64 @@ export default function App() {
                             }
                             setShowHistory(false);
                           }}
-                          className="w-full text-left p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl transition-all group"
+                          className="w-full text-left p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl transition-all group relative"
                         >
                           <div className="flex justify-between items-start mb-2">
                             <span className="text-[10px] font-bold uppercase tracking-widest text-orange-500">
                               {item.type === 'copy' ? '广告文案' : item.type === 'image' ? '图片素材' : item.type === 'script' ? '口播脚本' : '视频'}
                             </span>
-                            <span className="text-[10px] text-white/20">
-                              {new Date(item.timestamp).toLocaleString()}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] text-white/20">
+                                {new Date(item.timestamp).toLocaleString()}
+                              </span>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  const newHistory = history.filter(h => h.id !== item.id);
+                                  setHistory(newHistory);
+                                  localStorage.setItem('ad_history', JSON.stringify(newHistory));
+                                }}
+                                className="p-1 hover:bg-red-500/20 rounded text-white/20 hover:text-red-500 transition-colors"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
-                          <p className="text-sm font-medium line-clamp-1 mb-1">{item.description}</p>
-                          <div className="flex items-center gap-2">
-                            <span className="text-[10px] px-2 py-0.5 bg-white/10 rounded text-white/40">{item.industry}</span>
+                          
+                          <div className="flex gap-4">
+                            {item.type === 'image' && item.data?.[0] && (
+                              <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-white/10">
+                                <img src={item.data[0]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                              </div>
+                            )}
+                            {item.type === 'copy' && (
+                              <div className="w-16 h-16 rounded-lg bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
+                                <Copy className="w-6 h-6 text-white/20" />
+                              </div>
+                            )}
+                            {item.type === 'script' && (
+                              <div className="w-16 h-16 rounded-lg bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
+                                <FileText className="w-6 h-6 text-white/20" />
+                              </div>
+                            )}
+                            {item.type === 'video' && (
+                              <div className="w-16 h-16 rounded-lg bg-white/5 flex items-center justify-center shrink-0 border border-white/10">
+                                <VideoIcon className="w-6 h-6 text-white/20" />
+                              </div>
+                            )}
+                            
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium line-clamp-1 mb-1">{item.description}</p>
+                              <div className="flex items-center gap-2 mb-2">
+                                <span className="text-[10px] px-2 py-0.5 bg-white/10 rounded text-white/40">{item.industry}</span>
+                              </div>
+                              {item.type === 'copy' && item.data?.headline && (
+                                <p className="text-[10px] text-white/40 line-clamp-1 italic">"{item.data.headline}"</p>
+                              )}
+                              {item.type === 'script' && item.data?.[0] && (
+                                <p className="text-[10px] text-white/40 line-clamp-1 italic">"{item.data[0]}"</p>
+                              )}
+                            </div>
                           </div>
                         </button>
                       ))}
